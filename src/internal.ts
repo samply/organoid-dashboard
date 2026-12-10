@@ -1,8 +1,9 @@
 import { querySpot } from "./spot";
 import { Grid } from "gridjs";
 import { siteNames } from "./siteNames";
+import { formatRow, type SiteRow } from "./formatRow";
 
-let rows: Record<string, string>[] = [];
+let rows: string[][] = [];
 let loadedSites: string[] = [];
 
 async function renderTable() {
@@ -29,19 +30,7 @@ async function renderTable() {
       "Neoadj. Therapy of Primary Tumor",
       "Neoadj. Therapy of Metastases",
     ],
-    data: rows.map((row) => [
-      row.siteName,
-      row.project,
-      row.patient_pseudonym,
-      (row.date_of_visite_2b as string).split("T")[0],
-      row.sample_pseudonym,
-      row.clinical_tnm,
-      row.localisation_primary_tumor,
-      row.icd_code,
-      row.sample_type,
-      row.neoadj_therapy_primary_tumor,
-      row.neoadj_therapy_metastases,
-    ]),
+    data: rows,
     sort: true,
     search: true,
     pagination: {
@@ -51,12 +40,12 @@ async function renderTable() {
   }).render(tableElement);
 }
 
-function updateDashboard(siteRows: Record<string, string>[], site: string) {
+function updateDashboard(siteRows: SiteRow[], site: string) {
   const siteName = siteNames[site] || site;
   loadedSites.push(siteName);
   loadedSites.sort();
   document.getElementById("loaded-sites")!.innerText = loadedSites.join(", ");
-  rows = rows.concat(siteRows.map((row) => ({ ...row, siteName })));
+  rows = rows.concat(siteRows.map((row) => [siteName, ...formatRow(row)]));
   renderTable();
 }
 
