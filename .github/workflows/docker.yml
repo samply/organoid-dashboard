@@ -3,6 +3,8 @@ name: Docker CI
 on:
   pull_request:
   push:
+    branches-ignore: [renovate/minor]
+    tags: ['**']
   workflow_dispatch:
   schedule:
     # Nightly rebuild to pick up base image updates, before the server's 03:30 UTC update
